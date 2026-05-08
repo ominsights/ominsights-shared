@@ -1,0 +1,43 @@
+name: Publish ominsights-shared
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "shared_layer/**"
+      - "tests/**"
+      - "pyproject.toml"
+      - "README.md"
+      - ".github/workflows/publish-codeartifact.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  AWS_REGION: ap-south-1
+  CODEARTIFACT_DOMAIN: ominsights
+  CODEARTIFACT_REPOSITORY: ominsights-python
+  AWS_ROLE_TO_ASSUME: arn:aws:iam::119623945317:role/ominsights-shared-publish-prod
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_TO_ASSUME }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Install package tooling
+        run: python -m pip install --upgrade pip ".[dev]"
+
+      - name: Test, build, and publish
+        run: ./scripts/publish_codeartifact.sh

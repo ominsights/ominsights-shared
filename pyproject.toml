@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ominsights-shared"
+version = "0.6.2"
+description = "Shared utilities for OmInsights platform services"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+    { name = "OmInsights" },
+]
+classifiers = [
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+]
+
+# Core dependencies — only what shared_layer actually imports
+dependencies = [
+    "pydantic>=2.0.0",
+    "boto3>=1.24.0",
+    "pymongo>=4.6.0",
+    "redis>=4.0.0",
+    "dependency-injector>=4.46.0",
+    "certifi>=2024.0.0",
+    "PyYAML>=6.0.0",
+    "fastapi>=0.115.0",
+    "starlette>=0.46.0",
+]
+
+[project.scripts]
+ominsights-shared-info = "shared_layer.package_info:main"
+
+[project.optional-dependencies]
+dev = [
+    "build>=1.2.0",
+    "httpx>=0.28.0",
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.21.0",
+    "twine>=5.0.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["shared_layer*"]
