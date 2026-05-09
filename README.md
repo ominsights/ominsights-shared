@@ -77,5 +77,4 @@ ominsights-shared-info
 
 ## Rules
 
-See `CONTRIBUTING.md` and the platform shared-layer steering document for
-contribution rules.
+See `../.kiro/steering/shared-layer.md` for shared-layer contribution rules.
