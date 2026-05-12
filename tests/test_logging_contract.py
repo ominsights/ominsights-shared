@@ -13,6 +13,7 @@ from shared_layer.logging import (
     TRACE_ID_HEADER,
     log_operation,
 )
+from shared_layer.logging.dev_middleware import _should_capture_request_body
 
 
 @pytest.fixture(autouse=True)
@@ -120,3 +121,11 @@ def test_dev_logging_middleware_is_constructable_with_service_name():
     middleware = DevLoggingMiddleware(app, service_name="contract-dev")
 
     assert middleware.service == "contract-dev"
+
+
+def test_dev_logging_middleware_skips_upload_and_large_bodies():
+    assert _should_capture_request_body("application/json", "1024") is True
+    assert _should_capture_request_body("multipart/form-data; boundary=x", "1024") is False
+    assert _should_capture_request_body("application/octet-stream", "1024") is False
+    assert _should_capture_request_body("image/png", "1024") is False
+    assert _should_capture_request_body("application/json", "300000") is False

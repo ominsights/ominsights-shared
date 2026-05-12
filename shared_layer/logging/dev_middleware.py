@@ -25,6 +25,7 @@ from starlette.responses import Response, StreamingResponse
 
 
 MAX_BODY_LOG = 2000  # Truncate bodies beyond this to keep logs readable
+MAX_CAPTURE_BODY_BYTES = 200_000
 REDACTED = "[REDACTED]"
 SENSITIVE_KEYS = {
     "access_token",
@@ -110,6 +111,27 @@ def _safe_body(raw: str) -> str:
         return _redact_text(raw)
 
 
+def _should_capture_request_body(content_type: str, content_length: str | None) -> bool:
+    """Return whether local dev logging should consume and print the request body.
+
+    Multipart and binary uploads must not be consumed here: FastAPI still needs
+    the stream for UploadFile parsing, and logging file bytes is both slow and
+    unsafe for legal documents. Large text/json bodies are also skipped to keep
+    local debugging from turning into an accidental load test.
+    """
+    normalized = (content_type or "").lower()
+    if normalized.startswith("multipart/") or "multipart/form-data" in normalized:
+        return False
+    if normalized.startswith("application/octet-stream") or normalized.startswith("image/"):
+        return False
+    try:
+        if content_length and int(content_length) > MAX_CAPTURE_BODY_BYTES:
+            return False
+    except ValueError:
+        return False
+    return True
+
+
 class DevLoggingMiddleware(BaseHTTPMiddleware):
     """Logs full request + response for local dev debugging.
 
@@ -134,12 +156,16 @@ class DevLoggingMiddleware(BaseHTTPMiddleware):
 
         # ── Read request body ───────────────────────────────────────────
         req_body = ""
-        try:
-            body_bytes = await request.body()
-            if body_bytes:
-                req_body = body_bytes.decode("utf-8", errors="replace")
-        except Exception:
-            req_body = "<could not read body>"
+        content_type = request.headers.get("content-type", "")
+        if _should_capture_request_body(content_type, request.headers.get("content-length")):
+            try:
+                body_bytes = await request.body()
+                if body_bytes:
+                    req_body = body_bytes.decode("utf-8", errors="replace")
+            except Exception:
+                req_body = "<could not read body>"
+        else:
+            req_body = "<body omitted: upload/binary/large payload>"
 
         # ── Log request ─────────────────────────────────────────────────
         sep = "─" * 70
@@ -153,7 +179,6 @@ class DevLoggingMiddleware(BaseHTTPMiddleware):
         if auth:
             print(f"│ Auth: {REDACTED}", flush=True)
 
-        content_type = request.headers.get("content-type", "")
         if req_body:
             print(f"│ Body ({content_type}):", flush=True)
             for line in _truncate(_safe_body(req_body)).split("\n"):
