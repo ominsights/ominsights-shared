@@ -73,6 +73,37 @@ def make_adapter() -> tuple[MongoDBAdapter, FakeDB]:
     return adapter, adapter.db
 
 
+def test_mongodb_adapter_uses_shared_client_factory(monkeypatch):
+    calls = []
+
+    class FakeAdmin:
+        def command(self, name):
+            calls.append(("command", name))
+
+    class FakeClient:
+        admin = FakeAdmin()
+
+        def __getitem__(self, db_name):
+            calls.append(("db", db_name))
+            return FakeDB()
+
+    def fake_create_mongo_client(**kwargs):
+        calls.append(("factory", kwargs))
+        return FakeClient()
+
+    monkeypatch.setattr("shared_layer.adapters.mongodb_adapter.create_mongo_client", fake_create_mongo_client)
+
+    adapter = MongoDBAdapter(mongo_uri="mongodb://example", db_name="db-name")
+
+    assert adapter.db is not None
+    assert calls[0] == (
+        "factory",
+        {"uri": "mongodb://example", "tls": True, "min_pool_size": 5},
+    )
+    assert ("db", "db-name") in calls
+    assert ("command", "ping") in calls
+
+
 def test_mongodb_adapter_crud_contract_without_live_mongodb():
     adapter, db = make_adapter()
     collection = db["items"]

@@ -15,6 +15,7 @@ from shared_layer.lambda_runtime import (
 )
 from shared_layer.logging import LogContext, StructuredLogger
 from shared_layer.mongo_client_factory import create_mongo_client
+from shared_layer.mongodb.client_factory import create_mongo_client as create_mongo_client_new
 from shared_layer.secrets import load_secret_value
 
 
@@ -122,6 +123,10 @@ def test_create_mongo_client_infers_tls_from_uri(monkeypatch):
 	assert calls[2][1]["tls"] is True
 	assert calls[3][1]["tls"] is True
 	assert all("tlsCAFile" in kwargs for _, kwargs in calls[1:])
+
+
+def test_legacy_and_new_mongo_factory_import_paths_match():
+	assert create_mongo_client is create_mongo_client_new
 
 
 def test_core_container_import_no_longer_requires_redis_module():

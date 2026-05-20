@@ -8,12 +8,11 @@ with automatic trace_id correlation.
 from datetime import datetime, timezone
 from typing import Dict, List, Optional, Any
 
-import certifi
-from pymongo import MongoClient
 from pymongo.errors import PyMongoError, DuplicateKeyError, ConnectionFailure, ServerSelectionTimeoutError
 
 from shared_layer.logging.structured_logger import StructuredLogger
 from shared_layer.adapters._mongodb_repository import MongoRepository
+from shared_layer.mongodb.client_factory import create_mongo_client
 
 logger=StructuredLogger.get_logger("mongodb-adapter")
 
@@ -35,7 +34,7 @@ class MongoDBAdapter(MongoRepository):
 		mongo_uri=mongo_uri
 		self.auto_create_indexes=auto_create_indexes
 		try:
-			self.client=MongoClient(mongo_uri, serverSelectionTimeoutMS=5000, tls=True, tlsCAFile=certifi.where(), maxPoolSize=50, minPoolSize=5, maxIdleTimeMS=30000)
+			self.client=create_mongo_client(uri=mongo_uri, tls=True, min_pool_size=5)
 			self.db=self.client[db_name]
 			# Test connection
 			self.client.admin.command("ping")

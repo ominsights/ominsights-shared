@@ -8,12 +8,16 @@ from importlib import metadata
 PACKAGE_NAME = "ominsights-shared"
 PUBLIC_MODULES = [
     "shared_layer.adapters",
+    "shared_layer.aws",
+    "shared_layer.aws_clients",
+    "shared_layer.cache",
     "shared_layer.config",
     "shared_layer.core_container",
     "shared_layer.exceptions",
     "shared_layer.lambda_runtime",
     "shared_layer.logging",
     "shared_layer.model",
+    "shared_layer.mongodb",
     "shared_layer.mongo_client_factory",
     "shared_layer.secrets",
     "shared_layer.utils",
