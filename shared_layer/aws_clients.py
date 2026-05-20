@@ -1,19 +1,27 @@
 import boto3
-import redis
-from redis.asyncio import Redis as AsyncRedis
 import os
 from urllib.parse import urlparse
 
 from shared_layer.logging import StructuredLogger
 
-# Try to import Glide for production use, but fall back to redis-py if not available
-try:
-	from glide import (ClosingError, ConnectionError, GlideClusterClient, GlideClusterClientConfiguration, LogLevel,
-					   NodeAddress, RequestError, TimeoutError, )
-	
-	GLIDE_AVAILABLE=True
-except ImportError:
-	GLIDE_AVAILABLE=False
+def _redis_module():
+	import redis
+
+	return redis
+
+
+def _async_redis_class():
+	from redis.asyncio import Redis as AsyncRedis
+
+	return AsyncRedis
+
+
+def _glide_available() -> bool:
+	try:
+		import glide  # noqa: F401
+		return True
+	except ImportError:
+		return False
 
 
 class AWSClientProvider:
@@ -95,7 +103,7 @@ class AWSClientProvider:
 			
 			# Use ElastiCache if endpoint is configured and Glide is available.
 			# For now, we still use redis-py so initialization stays synchronous.
-			use_elasticache=elasticache_config.get("endpoint") and GLIDE_AVAILABLE
+			use_elasticache=elasticache_config.get("endpoint") and _glide_available()
 			if use_elasticache:
 				self.logger.warning("Glide client requires async initialization. Falling back to redis-py.")
 			
@@ -116,6 +124,7 @@ class AWSClientProvider:
 				use_tls=redis_config.get("use_tls", False)
 				self.logger.info(f"Using redis-py client for local Redis: {host}:{port}")
 			
+			redis=_redis_module()
 			self._redis_client=redis.Redis(
 				host=host,
 				port=port,
@@ -166,6 +175,7 @@ class AWSClientProvider:
 				use_tls=redis_config.get("use_tls", False)
 				self.logger.info(f"Using async redis client for local Redis: {host}:{port}")
 			
+			AsyncRedis=_async_redis_class()
 			self._async_redis_client=AsyncRedis(
 				host=host,
 				port=port,

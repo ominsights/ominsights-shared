@@ -11,8 +11,11 @@ PUBLIC_MODULES = [
     "shared_layer.config",
     "shared_layer.core_container",
     "shared_layer.exceptions",
+    "shared_layer.lambda_runtime",
     "shared_layer.logging",
     "shared_layer.model",
+    "shared_layer.mongo_client_factory",
+    "shared_layer.secrets",
     "shared_layer.utils",
 ]
 

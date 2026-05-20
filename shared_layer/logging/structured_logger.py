@@ -147,6 +147,12 @@ class StructuredLogger:
         entry["message"] = message
         entry["location"] = self._get_location(stack_level)
 
+        # Preserve additional LogContext fields such as Lambda cold_start or
+        # lambda_function without making every runtime-specific field first-class.
+        for key, value in ctx.items():
+            if key not in entry and key not in extra:
+                extra[key] = value
+
         # Separate metrics into their own block for easy aggregation
         metrics: Dict[str, Any] = {}
         for key, value in extra.items():

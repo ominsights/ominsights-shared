@@ -20,10 +20,8 @@ from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from shared_layer.logging.context import LogContext
+from shared_layer.logging.constants import TRACE_ID_HEADER
 from shared_layer.logging.structured_logger import StructuredLogger
-
-# Header name used for cross-service trace propagation
-TRACE_ID_HEADER = "X-Trace-ID"
 
 # Paths to skip logging (health checks, static assets)
 _SKIP_PATHS = {"/health", "/healthz", "/docs", "/redoc", "/openapi.json", "/favicon.ico", "/metrics"}
