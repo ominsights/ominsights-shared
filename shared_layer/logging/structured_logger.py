@@ -117,14 +117,21 @@ class StructuredLogger:
         exc_info: Optional[Exception] = None,
         **extra: Any,
     ) -> Dict[str, Any]:
+        legacy_extra = extra.pop("extra", None)
+        if isinstance(legacy_extra, dict):
+            extra = {**legacy_extra, **extra}
+        elif legacy_extra is not None:
+            extra["extra"] = legacy_extra
+
         ctx = LogContext.get_dict()
+        explicit_trace_id = extra.get("trace_id")
 
         entry: Dict[str, Any] = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "level": level,
             "service": self.service,
             "environment": _ENVIRONMENT,
-            "trace_id": ctx.get("trace_id", "unknown"),
+            "trace_id": explicit_trace_id or ctx.get("trace_id", "unknown"),
         }
 
         # Tenant context
