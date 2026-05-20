@@ -22,7 +22,7 @@ aws codeartifact login --tool pip --domain ominsights --domain-owner 11962394531
 
 ```bash
 # Private registry install after CodeArtifact login:
-pip install ominsights-shared==0.6.3
+pip install ominsights-shared==0.6.4
 ```
 
 Local editable installs are still useful while changing the package:
