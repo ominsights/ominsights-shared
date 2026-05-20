@@ -44,6 +44,13 @@ python -m pytest tests
 python -m build
 ```
 
+Optional runtime extras are intentionally split from the core package:
+
+```bash
+pip install "ominsights-shared[web]"    # FastAPI/Starlette middleware helpers
+pip install "ominsights-shared[cache]"  # Redis client helpers
+```
+
 ## Publish
 
 `main` branch changes to `shared_layer/`, tests, package metadata, or the publish
@@ -58,10 +65,13 @@ the current package publish.
 |--------|---------|
 | `shared_layer.adapters` | MongoDB adapter |
 | `shared_layer.config` | BaseConfigValidator for YAML config validation |
-| `shared_layer.core_container` | Shared DI base for logger and AWS/Redis client provider |
-| `shared_layer.exceptions` | OmInsightsException hierarchy + FastAPI handlers |
-| `shared_layer.logging` | StructuredLogger, decorators, middleware |
+| `shared_layer.core_container` | Shared DI base for logger and AWS client provider |
+| `shared_layer.exceptions` | OmInsightsException hierarchy; FastAPI handlers are lazy web helpers |
+| `shared_layer.lambda_runtime` | Lambda observer and SQS partial-batch helpers |
+| `shared_layer.logging` | StructuredLogger, decorators, and lazy web middleware exports |
 | `shared_layer.model` | MongoModel and BS/CE KB request/context contracts |
+| `shared_layer.mongo_client_factory` | Lean PyMongo client factory with URI-aware TLS/certifi/secrets support |
+| `shared_layer.secrets` | Secrets Manager string resolution helpers |
 | `shared_layer.utils` | Cross-service environment, MongoDB redaction, and token helpers |
 
 ## Versioning

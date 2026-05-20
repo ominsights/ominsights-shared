@@ -30,11 +30,10 @@ Usage:
     app.add_middleware(LoggingMiddleware, service="my-service")
 """
 
+from shared_layer.logging.constants import TRACE_ID_HEADER
 from shared_layer.logging.context import LogContext, LogContextData
 from shared_layer.logging.decorators import log_operation
 from shared_layer.logging.filters import SensitiveDataFilter
-from shared_layer.logging.middleware import LoggingMiddleware, TRACE_ID_HEADER, setup_request_context
-from shared_layer.logging.dev_middleware import DevLoggingMiddleware
 from shared_layer.logging.structured_logger import StructuredLogger
 
 # Backward compatibility - Logger alias
@@ -47,3 +46,19 @@ __all__=[# Core
 	"log_operation", # Middleware
 	"LoggingMiddleware", "DevLoggingMiddleware", "setup_request_context", # Filters
 	"SensitiveDataFilter", ]
+
+
+def __getattr__(name):
+	"""Lazy-load web middleware so Lambda imports do not pull FastAPI/Starlette.
+
+	Services that need HTTP middleware keep the same public imports:
+	`from shared_layer.logging import LoggingMiddleware`. Non-web runtimes such
+	as File Processing Lambdas can import StructuredLogger without web deps.
+	"""
+	if name in {"LoggingMiddleware", "setup_request_context"}:
+		from shared_layer.logging.middleware import LoggingMiddleware, setup_request_context
+		return {"LoggingMiddleware": LoggingMiddleware, "setup_request_context": setup_request_context}[name]
+	if name == "DevLoggingMiddleware":
+		from shared_layer.logging.dev_middleware import DevLoggingMiddleware
+		return DevLoggingMiddleware
+	raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

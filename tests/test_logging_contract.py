@@ -56,6 +56,26 @@ def test_structured_logger_requires_explicit_service_and_redacts_sensitive_field
     assert entry["password"] == "[REDACTED]"
 
 
+def test_structured_logger_honors_explicit_trace_id_without_context(capsys):
+    logger = StructuredLogger.get_logger("contract-test")
+
+    logger.info("traceable event", trace_id="trace-from-call")
+
+    entries = _json_lines(capsys.readouterr().out)
+    assert entries[0]["trace_id"] == "trace-from-call"
+
+
+def test_structured_logger_flattens_legacy_extra_dict(capsys):
+    logger = StructuredLogger.get_logger("contract-test")
+
+    logger.warning("legacy extra", extra={"business_id": "biz-legacy", "trace_id": "trace-legacy"})
+
+    entry = _json_lines(capsys.readouterr().out)[0]
+    assert entry["trace_id"] == "trace-legacy"
+    assert entry["business_id"] == "biz-legacy"
+    assert "extra" not in entry
+
+
 def test_log_context_set_extra_and_clear_are_flattened_for_log_entries():
     LogContext.set(trace_id="trace-2", session_id="sess-1")
     LogContext.set_extra("component_detail", "loader")
