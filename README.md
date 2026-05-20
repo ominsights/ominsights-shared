@@ -22,7 +22,7 @@ aws codeartifact login --tool pip --domain ominsights --domain-owner 11962394531
 
 ```bash
 # Private registry install after CodeArtifact login:
-pip install ominsights-shared==0.6.5
+pip install ominsights-shared==0.6.6
 ```
 
 Local editable installs are still useful while changing the package:
@@ -74,12 +74,18 @@ the current package publish.
 | `shared_layer.model` | MongoModel and BS/CE KB request/context contracts |
 | `shared_layer.mongodb` | Lean PyMongo client factory with URI-aware TLS/certifi/secrets support |
 | `shared_layer.mongo_client_factory` | Compatibility import path for the MongoDB client factory |
+| `shared_layer.repositories` | Small MongoDB repository helpers such as safe index creation and pagination |
 | `shared_layer.secrets` | Secrets Manager string resolution helpers |
 | `shared_layer.utils` | Cross-service environment, MongoDB redaction, and token helpers |
 
 Compatibility paths such as `shared_layer.aws_clients`, `shared_layer.core_container`,
 and `shared_layer.mongo_client_factory` are kept for current services while new
 code moves to the explicit primitive packages above.
+
+AWS service clients are added only when a current service consumes them. For
+example, OpenSearch Serverless/AOSS has no shared convenience property today;
+add one only with a real consumer and a contract test for the exact boto3
+service name.
 
 ## Versioning
 

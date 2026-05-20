@@ -55,10 +55,6 @@ class AwsClientProvider:
 		return self.client("batch")
 
 	@property
-	def aoss_client(self) -> Any:
-		return self.client("opensearch")
-
-	@property
 	def bedrock_client(self) -> Any:
 		return self.client("bedrock-runtime")
 
