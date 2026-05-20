@@ -29,7 +29,9 @@ def test_aws_client_provider_caches_common_clients():
 	assert provider.ssm_client is provider.ssm_client
 	assert provider.batch_client is provider.batch_client
 	assert provider.s3_client is provider.s3_client
-	assert [call["service_name"] for call in session.calls] == ["sqs", "ssm", "batch", "s3"]
+	assert provider.bedrock_client is provider.bedrock_client
+	assert not hasattr(provider, "aoss_client")
+	assert [call["service_name"] for call in session.calls] == ["sqs", "ssm", "batch", "s3", "bedrock-runtime"]
 
 
 def test_aws_client_provider_import_does_not_pull_redis():

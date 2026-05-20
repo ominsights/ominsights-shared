@@ -19,6 +19,7 @@ PUBLIC_MODULES = [
     "shared_layer.model",
     "shared_layer.mongodb",
     "shared_layer.mongo_client_factory",
+    "shared_layer.repositories",
     "shared_layer.secrets",
     "shared_layer.utils",
 ]
