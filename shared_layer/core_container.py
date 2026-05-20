@@ -1,27 +1,31 @@
+"""Compatibility shared DI container for service composition roots."""
+
 import os
 
 from dependency_injector import containers, providers
 
 from shared_layer.aws_clients import AWSClientProvider
+from shared_layer.cache.redis import RedisClientProvider
 from shared_layer.logging import StructuredLogger
 
 
-_COMMON_CONFIG_PATH=os.path.join(os.path.dirname(__file__), '..', 'config', 'common_config.yaml')
+def _redis_client(redis_clients: RedisClientProvider):
+	return redis_clients.redis_client
+
+
+def _async_redis_client(redis_clients: RedisClientProvider):
+	return redis_clients.async_redis_client
 
 
 class CoreContainer(containers.DeclarativeContainer):
-	"""Core dependency container providing shared utilities and services."""
+	"""Core dependency container preserved for existing CE/BS consumers."""
 	
-	# ✅ Common Config (Shared across all Lambdas)
 	common_config=providers.Configuration()
-	
-	# Load common configurations
-	if os.path.exists(_COMMON_CONFIG_PATH):
-		common_config.from_yaml(_COMMON_CONFIG_PATH)
 	common_config.from_dict({"aws_region": os.getenv("AWS_REGION", "ap-south-1")})
 	
-	# ✅ Shared Logger
-	logger=providers.Singleton(StructuredLogger.get_logger, service="core-container")
+	logger=providers.Singleton(StructuredLogger.get_logger, "core-container")
 	
-	# ✅ AWS Clients (Managed via `AWSClientProvider`)
 	aws_clients=providers.Singleton(AWSClientProvider, config=common_config)
+	redis_clients=providers.Singleton(RedisClientProvider, config=common_config)
+	redis_client=providers.Singleton(_redis_client, redis_clients=redis_clients)
+	async_redis_client=providers.Singleton(_async_redis_client, redis_clients=redis_clients)

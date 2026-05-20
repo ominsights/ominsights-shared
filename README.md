@@ -22,7 +22,7 @@ aws codeartifact login --tool pip --domain ominsights --domain-owner 11962394531
 
 ```bash
 # Private registry install after CodeArtifact login:
-pip install ominsights-shared==0.6.4
+pip install ominsights-shared==0.6.5
 ```
 
 Local editable installs are still useful while changing the package:
@@ -64,15 +64,22 @@ the current package publish.
 | Module | Purpose |
 |--------|---------|
 | `shared_layer.adapters` | MongoDB adapter |
+| `shared_layer.aws` | Boto3-only AWS client provider |
+| `shared_layer.cache` | Redis/Valkey client provider |
 | `shared_layer.config` | BaseConfigValidator for YAML config validation |
-| `shared_layer.core_container` | Shared DI base for logger and AWS client provider |
+| `shared_layer.core_container` | Compatibility DI base for logger, AWS clients, and Redis clients |
 | `shared_layer.exceptions` | OmInsightsException hierarchy; FastAPI handlers are lazy web helpers |
 | `shared_layer.lambda_runtime` | Lambda observer and SQS partial-batch helpers |
 | `shared_layer.logging` | StructuredLogger, decorators, and lazy web middleware exports |
 | `shared_layer.model` | MongoModel and BS/CE KB request/context contracts |
-| `shared_layer.mongo_client_factory` | Lean PyMongo client factory with URI-aware TLS/certifi/secrets support |
+| `shared_layer.mongodb` | Lean PyMongo client factory with URI-aware TLS/certifi/secrets support |
+| `shared_layer.mongo_client_factory` | Compatibility import path for the MongoDB client factory |
 | `shared_layer.secrets` | Secrets Manager string resolution helpers |
 | `shared_layer.utils` | Cross-service environment, MongoDB redaction, and token helpers |
+
+Compatibility paths such as `shared_layer.aws_clients`, `shared_layer.core_container`,
+and `shared_layer.mongo_client_factory` are kept for current services while new
+code moves to the explicit primitive packages above.
 
 ## Versioning
 

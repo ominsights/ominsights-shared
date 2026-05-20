@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ominsights-shared"
-version = "0.6.4"
+version = "0.6.5"
 description = "Shared utilities for OmInsights platform services"
 readme = "README.md"
 requires-python = ">=3.11"
