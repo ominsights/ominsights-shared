@@ -30,4 +30,4 @@ REPOSITORY_URL="$(aws codeartifact get-repository-endpoint \
 TWINE_USERNAME=aws \
 TWINE_PASSWORD="${TOKEN}" \
 TWINE_REPOSITORY_URL="${REPOSITORY_URL}" \
-  python -m twine upload --non-interactive dist/*
+  python -m twine upload --non-interactive --skip-existing dist/*
