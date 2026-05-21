@@ -22,7 +22,7 @@ aws codeartifact login --tool pip --domain ominsights --domain-owner 11962394531
 
 ```bash
 # Private registry install after CodeArtifact login:
-pip install ominsights-shared==0.6.6
+pip install ominsights-shared==0.6.7
 ```
 
 Local editable installs are still useful while changing the package:
@@ -67,7 +67,7 @@ the current package publish.
 | `shared_layer.aws` | Boto3-only AWS client provider |
 | `shared_layer.cache` | Redis/Valkey client provider |
 | `shared_layer.config` | BaseConfigValidator for YAML config validation |
-| `shared_layer.core_container` | Compatibility DI base for logger, AWS clients, and Redis clients |
+| `shared_layer.core_container` | Compatibility DI base for logger, AWS clients, and explicit Redis clients |
 | `shared_layer.exceptions` | OmInsightsException hierarchy; FastAPI handlers are lazy web helpers |
 | `shared_layer.lambda_runtime` | Lambda observer and SQS partial-batch helpers |
 | `shared_layer.logging` | StructuredLogger, decorators, and lazy web middleware exports |
@@ -81,6 +81,10 @@ the current package publish.
 Compatibility paths such as `shared_layer.aws_clients`, `shared_layer.core_container`,
 and `shared_layer.mongo_client_factory` are kept for current services while new
 code moves to the explicit primitive packages above.
+
+`shared_layer.aws_clients.AWSClientProvider` is an AWS-client compatibility alias
+only. Redis construction is intentionally separate under `shared_layer.cache.redis`
+or `CoreContainer.redis_client`.
 
 AWS service clients are added only when a current service consumes them. For
 example, OpenSearch Serverless/AOSS has no shared convenience property today;

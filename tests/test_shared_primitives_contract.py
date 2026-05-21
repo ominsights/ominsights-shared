@@ -44,7 +44,14 @@ print(json.dumps({"redis": "redis" in sys.modules, "provider": AwsClientProvider
 	assert result.stdout.strip() == '{"redis": false, "provider": "AwsClientProvider"}'
 
 
-def test_core_container_exposes_redis_providers_without_breaking_legacy_aws_path():
+def test_legacy_aws_provider_no_longer_owns_cache_clients():
+	provider = AWSClientProvider(config={"aws_region": "us-east-1"}, session=FakeSession())
+
+	assert not hasattr(provider, "redis_client")
+	assert not hasattr(provider, "async_redis_client")
+
+
+def test_core_container_exposes_redis_providers_separately_from_aws_clients():
 	from shared_layer.core_container import CoreContainer
 
 	container = CoreContainer()
@@ -52,4 +59,4 @@ def test_core_container_exposes_redis_providers_without_breaking_legacy_aws_path
 	assert hasattr(container, "aws_clients")
 	assert hasattr(container, "redis_client")
 	assert hasattr(container, "async_redis_client")
-	assert hasattr(type(container.aws_clients()), "redis_client")
+	assert not hasattr(type(container.aws_clients()), "redis_client")
